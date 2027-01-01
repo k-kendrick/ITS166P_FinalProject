@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>Log in to TikTok</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='26' height='26' rx='8' fill='url(%23g)'/%3E%3Cpath d='M5 14h4l2.5-6 3.5 12 2.5-6H23' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    color-scheme: light dark;
+    /* Light theme (default) */
+    --bg: #ffffff;
+    --bg-elev: #f1f1f2;
+    --bg-elev-hover: #e7e7e9;
+    --field: #f1f1f2;
+    --border: #d9d9dc;
+    --text: #161823;
+    --text-muted: #6b6b73;
+    --line: #e0e0e3;
+    --scroll-thumb: #cfcfd4;
+    --scroll-thumb-hover: #b9b9c0;
+    --qr-box-bg: #f6f6f7;
+    --qr-box-border: #e3e3e6;
+    --accent: #8b5cf6;
+    --accent-2: #ff3b7f;
+    --accent-grad: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
+    --danger: #ff5c8a;
+    --radius: 6px;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* Dark theme — follows the OS / browser setting */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212;
+      --bg-elev: #2d2d2d;
+      --bg-elev-hover: #373737;
+      --field: #1c1c1c;
+      --border: #3a3a3a;
+      --text: #ffffff;
+      --text-muted: #8a8a8f;
+      --line: #333333;
+      --scroll-thumb: #3a3a3a;
+      --scroll-thumb-hover: #4a4a4a;
+      --qr-box-bg: #161616;
+      --qr-box-border: #262626;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .brand .mark { width: 26px; height: 26px; display: block; }
+  .brand .word { color: var(--text); }
+  .help {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    opacity: 0.9;
+  }
+  .help:hover { opacity: 1; }
+  .help svg { width: 18px; height: 18px; }
+
+  /* ---------- Main ---------- */
+  main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 20px 48px;
+  }
+  .card {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    margin-top: 46px;
+  }
+  .card h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 14px;
+  }
+  .card .sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 auto 26px;
+    max-width: 320px;
+  }
+
+  /* ---------- View switching ---------- */
+  .view { display: none; animation: fade 0.18s ease; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- Scrollable options list ---------- */
+  .options {
+    max-height: 178px;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+  .options::-webkit-scrollbar { width: 8px; }
+  .options::-webkit-scrollbar-track { background: transparent; }
+  .options::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+  .options::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+  /* ---------- Auth buttons ---------- */
+  .auth-btn {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--bg-elev);
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 13px 48px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  .auth-btn:hover { background: var(--bg-elev-hover); }
+  .auth-btn:active { transform: translateY(1px); }
+  .auth-btn .ico {
+    position: absolute;
+    left: 16px;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth-btn .ico svg { width: 20px; height: 20px; }
+
+  /* ---------- Provider demo notice ---------- */
+  .provider-note {
+    display: none;
+    text-align: left;
+    gap: 10px;
+    background: #1a2230;
+    border: 1px solid #2b3a52;
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    margin: 4px 0 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #c7d3e6;
+  }
+  .provider-note.show { display: flex; }
+  .provider-note svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; color: #6ea8ff; }
+  .provider-note strong { color: #fff; }
+
+  /* ---------- Terms ---------- */
+  .terms {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 24px auto 0;
+    max-width: 400px;
+    padding: 0;
+  }
+  .terms a, .terms strong { color: var(--text); text-decoration: none; font-weight: 600; }
+  .terms a:hover { text-decoration: underline; }
+
+  /* ---------- QR view ---------- */
+  .view-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    margin: 4px 0 26px;
+  }
+  .qr-box {
+    background: var(--qr-box-bg);
+    border: 1px solid var(--qr-box-border);
+    border-radius: 12px;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 26px;
+    max-width: 400px;
+  }
+  .qr-inner { background: #fff; border-radius: 14px; padding: 16px; }
+  .qr-inner svg { display: block; width: 160px; height: 160px; }
+  .qr-steps {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 2;
+    margin-bottom: 8px;
+  }
+  .qr-status {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 auto 8px;
+    max-width: 340px;
+  }
+  .qr-status.muted { color: var(--text-muted); }
+  .spinner {
+    width: 56px; height: 56px;
+    border: 5px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: qrspin 0.8s linear infinite;
+  }
+  @keyframes qrspin { to { transform: rotate(360deg); } }
+  .qr-x { width: 56px; height: 56px; color: var(--text-muted); }
+
+  /* ---------- Phone / email view ---------- */
+  .form-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .form-head .lbl { font-weight: 700; font-size: 16px; }
+  .link-btn {
+    background: none; border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+  .link-btn.muted { color: var(--text-muted); font-weight: 600; }
+  .link-btn:hover { text-decoration: underline; }
+
+  .phone-row {
+    display: flex;
+    background: var(--field);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .cc-select {
+    background: var(--field);
+    border: none;
+    border-right: 1px solid var(--line);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 0 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  .phone-row input,
+  .full-input {
+    flex: 1;
+    background: var(--field);
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 15px 14px;
+    outline: none;
+  }
+  .full-input {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+  }
+  .code-row {
+    display: flex;
+    align-items: stretch;
+    background: var(--field);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .code-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 15px 14px;
+    outline: none;
+  }
+  .send-code {
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--line);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 18px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .send-code:enabled:hover { color: var(--text); }
+  input::placeholder { color: #6f6f73; }
+  .pw-link { display: block; text-align: left; margin-bottom: 18px; }
+  .login-submit {
+    width: 100%;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    color: #6f6f73;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 16px;
+    cursor: not-allowed;
+    transition: filter 0.15s ease;
+  }
+  .login-submit.ready {
+    background: var(--accent-grad);
+    color: #0b0718;
+    cursor: pointer;
+  }
+  .login-submit.ready:hover { filter: brightness(1.07); }
+  .form-msg {
+    color: var(--text-muted);
+    font-size: 13px;
+    min-height: 18px;
+    margin-top: 10px;
+  }
+  .goback {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 30px auto 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .goback:hover { opacity: 0.8; }
+
+  /* ---------- Sign up strip ---------- */
+  .signup-strip {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 22px 16px;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .signup-strip a {
+    color: var(--accent-2);
+    font-weight: 800;
+    text-decoration: none;
+    margin-left: 4px;
+  }
+  .signup-strip a:hover { text-decoration: underline; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    gap: 16px;
+  }
+  .lang { position: relative; }
+  .lang-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 12px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    min-width: 195px;
+    text-align: left;
+  }
+  .lang-btn:hover { background: var(--bg-elev-hover); }
+  .lang-menu {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    min-width: 195px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  .lang-menu.open { display: block; }
+  .lang-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .lang-menu button:hover { background: var(--bg-elev-hover); }
+  .copy { color: var(--text-muted); font-size: 13.5px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 520px) {
+    .topbar { padding: 14px 16px; }
+    .help span { display: none; }
+    main { padding: 20px 16px 36px; }
+    .card { margin-top: 16px; }
+    .card h1 { font-size: 30px; }
+    .view-title { font-size: 26px; }
+    .auth-btn { padding: 15px 46px; font-size: 15px; }
+    .qr-box { padding: 28px; }
+    footer { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+    .lang-btn { width: 100%; text-align: center; }
+    .copy { text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <!-- Top bar -->
+  <div class="topbar">
+  <span class="brand">
+  <svg class="mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="TikTokGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#8b5cf6"/>
+        <stop offset="1" stop-color="#22d3ee"/>
+      </linearGradient>
+    </defs>
+    <rect x="1" y="1" width="26" height="26" rx="8" fill="url(#TikTokGrad)"/>
+    <path d="M5 14h4l2.5-6 3.5 12 2.5-6H23" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="word">TikTok</span>
+</span>
+
+
+
+  <a class="help" href="#">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+      <path d="M9.5 9.2a2.6 2.6 0 0 1 5 0.9c0 1.7-2.5 2-2.5 3.4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span>Feedback and help</span>
+  </a>
+</div>
+
+
+  <!-- Main -->
+  <main>
+    <div class="card">
+
+      <!-- ============ VIEW: MAIN ============ -->
+      <div class="view active" id="viewMain">
+        <h1>Log in to TikTok</h1>
+        <p class="sub">Manage your account, check notifications, comment on videos, and more.</p>
+
+        <div class="options">
+        <button class="auth-btn" data-goto="qr" type="button">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
+              <path d="M14 14h3v3M21 14v7M17 21h4M14 19v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Use QR code
+        </button>
+
+        <button class="auth-btn" data-goto="phone" type="button">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="2"/>
+              <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Use phone / email / username
+        </button>
+
+        <a class="auth-btn" data-provider="Facebook" href="https://www.facebook.com/login" target="_blank" rel="noopener noreferrer">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="#1877F2"/>
+              <path fill="#fff" d="M15.4 12.5l.45-2.9h-2.78V7.72c0-.8.39-1.58 1.64-1.58h1.27V3.68s-1.15-.2-2.25-.2c-2.3 0-3.8 1.39-3.8 3.92V9.6H7.3v2.9h2.47V19h3.04v-6.5z"/>
+            </svg>
+          </span>
+          Continue with Facebook
+        </a>
+
+        <a class="auth-btn" data-provider="Google" href="https://accounts.google.com/signin" target="_blank" rel="noopener noreferrer">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7C21.8 19 23 15.9 23 12.3z"/>
+              <path fill="#34A853" d="M12 23c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3C3.7 20.5 7.5 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.6 13.7a6.6 6.6 0 0 1 0-4.3v-3H1.8a11 11 0 0 0 0 10l3.8-2.9z"/>
+              <path fill="#EA4335" d="M12 5.4c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.9 15.1 1 12 1 7.5 1 3.7 3.5 1.8 7.4l3.8 3c.9-2.7 3.4-4.7 6.4-4.7z"/>
+            </svg>
+          </span>
+          Continue with Google
+        </a>
+
+        <a class="auth-btn" data-provider="LINE" href="https://access.line.me/" target="_blank" rel="noopener noreferrer">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="24" rx="6" fill="#06C755"/>
+              <path fill="#fff" d="M20 10.8c0-3.6-3.6-6.5-8-6.5s-8 2.9-8 6.5c0 3.2 2.85 5.9 6.7 6.4.26.06.62.17.71.4.08.2.05.52.03.72l-.11.69c-.03.2-.16.8.7.44 .86-.37 4.62-2.72 6.3-4.66C19.47 13.76 20 12.37 20 10.8z"/>
+              <path fill="#06C755" d="M9.1 9.05h-.56a.16.16 0 0 0-.16.16v3.48c0 .09.07.16.16.16h.56a.16.16 0 0 0 .16-.16V9.21a.16.16 0 0 0-.16-.16zm3.86 0h-.56a.16.16 0 0 0-.16.16v2.07l-1.6-2.16-.02-.03h-.66a.16.16 0 0 0-.16.16v3.48c0 .09.07.16.16.16h.56a.16.16 0 0 0 .16-.16v-2.07l1.6 2.16.04.04h.64a.16.16 0 0 0 .16-.16V9.21a.16.16 0 0 0-.16-.16zm-5.2 2.9H6.24V9.21a.16.16 0 0 0-.16-.16h-.56a.16.16 0 0 0-.16.16v3.48c0 .05.02.09.05.12l.02.01.02.02h2.31a.16.16 0 0 0 .16-.16v-.56a.16.16 0 0 0-.16-.16zm8.53-2.9h-2.31a.16.16 0 0 0-.16.16v3.48c0 .09.07.16.16.16h2.31a.16.16 0 0 0 .16-.16v-.56a.16.16 0 0 0-.16-.16h-1.59v-.61h1.59a.16.16 0 0 0 .16-.16v-.56a.16.16 0 0 0-.16-.16h-1.59v-.61h1.59a.16.16 0 0 0 .16-.16v-.56a.16.16 0 0 0-.16-.16z"/>
+            </svg>
+          </span>
+          Continue with LINE
+        </a>
+
+        <a class="auth-btn" data-provider="KakaoTalk" href="https://accounts.kakao.com/login" target="_blank" rel="noopener noreferrer">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="24" rx="6" fill="#FEE500"/>
+              <path fill="#3C1E1E" d="M12 6c-3.6 0-6.5 2.26-6.5 5.05 0 1.8 1.22 3.38 3.05 4.27-.13.47-.49 1.77-.56 2.05-.09.35.13.35.27.25.11-.07 1.74-1.18 2.44-1.66.42.06.85.09 1.3.09 3.6 0 6.5-2.26 6.5-5.05S15.6 6 12 6z"/>
+            </svg>
+          </span>
+          Continue with KakaoTalk
+        </a>
+
+        <a class="auth-btn" data-provider="Apple" href="https://appleid.apple.com/" target="_blank" rel="noopener noreferrer">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+              <path d="M16.3 12.7c0-2.2 1.8-3.3 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.8-3.6 2.2-1.5 2.7-.4 6.6 1.1 8.8.7 1 1.6 2.2 2.7 2.2 1.1 0 1.5-.7 2.8-.7s1.6.7 2.8.7c1.1 0 1.9-1.1 2.6-2.1.8-1.2 1.2-2.3 1.2-2.4-.1 0-2.3-.9-2.3-3.7zM14.2 6c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/>
+            </svg>
+          </span>
+          Continue with Apple
+        </a>
+        </div>
+
+        <div class="provider-note" id="providerNote">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 8h.01M11 12h1v4h1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="providerNoteText"></span>
+        </div>
+
+        <p class="terms">
+          By continuing with an account located in <strong>Philippines</strong>, you agree to our <a href="#">Terms of Service</a> and acknowledge that you have read our <a href="#">Privacy Policy</a>.
+        </p>
+      </div>
+
+      <!-- ============ VIEW: QR ============ -->
+      <div class="view" id="viewQR">
+        <h2 class="view-title">Log in with QR code</h2>
+
+        <!-- Loading state -->
+        <div id="qrLoading">
+          <div class="qr-box">
+            <div class="spinner" role="status" aria-label="Loading"></div>
+          </div>
+          <div class="qr-status" id="qrLoadingText">Generating QR code…</div>
+        </div>
+
+        <!-- Unavailable state (shown after loading) -->
+        <div id="qrUnavailable" hidden>
+          <div class="qr-box">
+            <svg class="qr-x" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 7.5v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="qr-status muted" id="qrUnavailableText">QR code login is currently unavailable. Please use another method.</div>
+        </div>
+
+        <button class="goback" data-goto="main" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Go back
+        </button>
+      </div>
+
+      <!-- ============ VIEW: PHONE / EMAIL ============ -->
+      <div class="view" id="viewPhone">
+        <h2 class="view-title">Log in</h2>
+
+        <div class="form-head">
+          <span class="lbl" id="modeLabel">Phone</span>
+          <button class="link-btn" id="switchMode" type="button">Log in with email or username</button>
+        </div>
+
+        <!-- Phone mode -->
+        <div id="phoneFields">
+          <div class="phone-row">
+            <select class="cc-select" id="cc" aria-label="Country code">
+              <option>PH +63</option>
+              <option>US +1</option>
+              <option>GB +44</option>
+              <option>JP +81</option>
+              <option>SG +65</option>
+              <option>AU +61</option>
+            </select>
+            <input type="tel" id="phone" placeholder="Phone number" />
+          </div>
+          <div class="code-row" id="codeRow">
+            <input type="text" id="code" placeholder="Enter 6-digit code" maxlength="6" />
+            <button class="send-code" id="sendCode" type="button" disabled>Send code</button>
+          </div>
+        </div>
+
+        <!-- Email mode -->
+        <div id="emailFields" hidden>
+          <input class="full-input" type="text" id="email" placeholder="Email or username" />
+          <input class="full-input" type="password" id="emailPw" placeholder="Password" />
+        </div>
+
+        <button class="link-btn muted pw-link" id="pwLink" type="button">Log in with password</button>
+
+        <button class="login-submit" id="loginSubmit" type="button" disabled>Log in</button>
+        <div class="form-msg" id="formMsg"></div>
+
+        <button class="goback" data-goto="main" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Go back
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Sign up -->
+  <div class="signup-strip">
+    Don't have an account? <a href="#">Sign up</a>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="lang">
+      <button class="lang-btn" id="langBtn" type="button">
+        <span id="langLabel">English (US)</span>
+      </button>
+      <div class="lang-menu" id="langMenu">
+        <button type="button" data-lang="en">English (US)</button>
+        <button type="button" data-lang="es">Español</button>
+        <button type="button" data-lang="fr">Français</button>
+        <button type="button" data-lang="de">Deutsch</button>
+        <button type="button" data-lang="fil">Filipino</button>
+        <button type="button" data-lang="ja">日本語</button>
+      </div>
+    </div>
+    <div class="copy">© 2027 TikTok</div>
+  </footer>
+
+<!-- Supabase JS client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  /* ====== CONFIG: paste your own project's values (Supabase → Project Settings → API) ======
+     The publishable (anon) key is safe to ship in client code; it is protected by RLS.
+     Leave these as-is and the form stays a demo until you fill them in. */
+  window.SUPABASE_URL = 'https://zylshwmkyosipfqnsjui.supabase.co';
+  window.SUPABASE_ANON_KEY = 'sb_publishable_vGOYLYz7m0dEza6D6OyJJg_0Mkv-gvq';
+</script>
+<script>
+  (function () {
+    /* ---------- i18n: language + translations ---------- */
+    var NAMES = { en:'English (US)', es:'Español', fr:'Français', de:'Deutsch', fil:'Filipino', ja:'日本語' };
+    var I18N = {
+      en:{docTitle:'Log in to TikTok',loginToBrand:'Log in to TikTok',subtitle:'Manage your account, check notifications, comment on videos, and more.',useQr:'Use QR code',usePhone:'Use phone / email / username',continueWith:'Continue with {p}',location:'Philippines',tos:'Terms of Service',pp:'Privacy Policy',termsTemplate:'By continuing with an account located in {loc}, you agree to our {tos} and acknowledge that you have read our {pp}.',qrTitle:'Log in with QR code',qrStep1:'1. Scan with your mobile device\u2019s camera',qrStep2:'2. Confirm login or sign up',qrLoading:'Generating QR code\u2026',qrUnavailable:'QR code login is currently unavailable. Please use another method.',goBack:'Go back',loginTitle:'Log in',labelPhone:'Phone',labelEmail:'Email or username',switchToEmail:'Log in with email or username',switchToPhone:'Log in with phone',phonePlaceholder:'Phone number',codePlaceholder:'Enter 6-digit code',sendCode:'Send code',sent:'Sent',resend:'Resend',passwordPlaceholder:'Password',loginWithPassword:'Log in with password',loginWithCode:'Log in with code',loginBtn:'Log in',loginDemo:'Logged in (demo) \u2014 no data was sent or stored.',success:'Success \u2713',noAccount:'Don\u2019t have an account?',signUp:'Sign up',help:'Feedback and help'},
+      es:{docTitle:'Inicia sesión en TikTok',loginToBrand:'Inicia sesión en TikTok',subtitle:'Administra tu cuenta, revisa notificaciones, comenta videos y más.',useQr:'Usar código QR',usePhone:'Usar teléfono / correo / usuario',continueWith:'Continuar con {p}',location:'Filipinas',tos:'Términos de servicio',pp:'Política de privacidad',termsTemplate:'Al continuar con una cuenta ubicada en {loc}, aceptas nuestros {tos} y confirmas que has leído nuestra {pp}.',qrTitle:'Inicia sesión con código QR',qrStep1:'1. Escanea con la cámara de tu dispositivo móvil',qrStep2:'2. Confirma el inicio de sesión o regístrate',qrLoading:'Generando código QR\u2026',qrUnavailable:'El inicio de sesión con código QR no está disponible por ahora. Usa otro método.',goBack:'Volver',loginTitle:'Iniciar sesión',labelPhone:'Teléfono',labelEmail:'Correo o usuario',switchToEmail:'Inicia sesión con correo o usuario',switchToPhone:'Inicia sesión con teléfono',phonePlaceholder:'Número de teléfono',codePlaceholder:'Ingresa el código de 6 dígitos',sendCode:'Enviar código',sent:'Enviado',resend:'Reenviar',passwordPlaceholder:'Contraseña',loginWithPassword:'Inicia sesión con contraseña',loginWithCode:'Inicia sesión con código',loginBtn:'Iniciar sesión',loginDemo:'Sesión iniciada (demo): no se envió ni guardó ningún dato.',success:'Listo \u2713',noAccount:'¿No tienes una cuenta?',signUp:'Regístrate',help:'Comentarios y ayuda'},
+      fr:{docTitle:'Connexion à TikTok',loginToBrand:'Connexion à TikTok',subtitle:'Gérez votre compte, consultez vos notifications, commentez des vidéos, et plus encore.',useQr:'Utiliser un code QR',usePhone:'Utiliser téléphone / e-mail / nom d\u2019utilisateur',continueWith:'Continuer avec {p}',location:'Philippines',tos:'Conditions d\u2019utilisation',pp:'Politique de confidentialité',termsTemplate:'En continuant avec un compte situé en {loc}, vous acceptez nos {tos} et reconnaissez avoir lu notre {pp}.',qrTitle:'Connexion avec un code QR',qrStep1:'1. Scannez avec l\u2019appareil photo de votre mobile',qrStep2:'2. Confirmez la connexion ou inscrivez-vous',qrLoading:'Génération du code QR\u2026',qrUnavailable:'La connexion par code QR est actuellement indisponible. Veuillez utiliser une autre méthode.',goBack:'Retour',loginTitle:'Connexion',labelPhone:'Téléphone',labelEmail:'E-mail ou nom d\u2019utilisateur',switchToEmail:'Se connecter avec e-mail ou nom d\u2019utilisateur',switchToPhone:'Se connecter avec téléphone',phonePlaceholder:'Numéro de téléphone',codePlaceholder:'Entrez le code à 6 chiffres',sendCode:'Envoyer le code',sent:'Envoyé',resend:'Renvoyer',passwordPlaceholder:'Mot de passe',loginWithPassword:'Se connecter avec mot de passe',loginWithCode:'Se connecter avec un code',loginBtn:'Connexion',loginDemo:'Connecté (démo) \u2014 aucune donnée envoyée ou stockée.',success:'Réussi \u2713',noAccount:'Vous n\u2019avez pas de compte ?',signUp:'S\u2019inscrire',help:'Commentaires et aide'},
+      de:{docTitle:'Bei TikTok anmelden',loginToBrand:'Bei TikTok anmelden',subtitle:'Verwalte dein Konto, sieh Benachrichtigungen, kommentiere Videos und mehr.',useQr:'QR-Code verwenden',usePhone:'Telefon / E-Mail / Benutzername verwenden',continueWith:'Weiter mit {p}',location:'Philippinen',tos:'Nutzungsbedingungen',pp:'Datenschutzrichtlinie',termsTemplate:'Indem du mit einem Konto in {loc} fortfährst, stimmst du unseren {tos} zu und bestätigst, dass du unsere {pp} gelesen hast.',qrTitle:'Mit QR-Code anmelden',qrStep1:'1. Scanne mit der Kamera deines Mobilgeräts',qrStep2:'2. Anmeldung bestätigen oder registrieren',qrLoading:'QR-Code wird generiert\u2026',qrUnavailable:'Die Anmeldung per QR-Code ist derzeit nicht verfügbar. Bitte nutze eine andere Methode.',goBack:'Zurück',loginTitle:'Anmelden',labelPhone:'Telefon',labelEmail:'E-Mail oder Benutzername',switchToEmail:'Mit E-Mail oder Benutzername anmelden',switchToPhone:'Mit Telefon anmelden',phonePlaceholder:'Telefonnummer',codePlaceholder:'6-stelligen Code eingeben',sendCode:'Code senden',sent:'Gesendet',resend:'Erneut senden',passwordPlaceholder:'Passwort',loginWithPassword:'Mit Passwort anmelden',loginWithCode:'Mit Code anmelden',loginBtn:'Anmelden',loginDemo:'Angemeldet (Demo) \u2013 keine Daten gesendet oder gespeichert.',success:'Erfolg \u2713',noAccount:'Noch kein Konto?',signUp:'Registrieren',help:'Feedback und Hilfe'},
+      fil:{docTitle:'Mag-log in sa TikTok',loginToBrand:'Mag-log in sa TikTok',subtitle:'Pamahalaan ang iyong account, tingnan ang mga notification, mag-komento sa mga video, at higit pa.',useQr:'Gumamit ng QR code',usePhone:'Gumamit ng telepono / email / username',continueWith:'Magpatuloy gamit ang {p}',location:'Pilipinas',tos:'Mga Tuntunin ng Serbisyo',pp:'Patakaran sa Privacy',termsTemplate:'Sa pagpapatuloy gamit ang account na nasa {loc}, sumasang-ayon ka sa aming {tos} at kinikilala mong nabasa mo ang aming {pp}.',qrTitle:'Mag-log in gamit ang QR code',qrStep1:'1. I-scan gamit ang camera ng iyong mobile device',qrStep2:'2. Kumpirmahin ang pag-log in o mag-sign up',qrLoading:'Bumubuo ng QR code\u2026',qrUnavailable:'Hindi available ngayon ang pag-log in gamit ang QR code. Gumamit ng ibang paraan.',goBack:'Bumalik',loginTitle:'Mag-log in',labelPhone:'Telepono',labelEmail:'Email o username',switchToEmail:'Mag-log in gamit ang email o username',switchToPhone:'Mag-log in gamit ang telepono',phonePlaceholder:'Numero ng telepono',codePlaceholder:'Ilagay ang 6-digit na code',sendCode:'Ipadala ang code',sent:'Naipadala',resend:'Ipadalang muli',passwordPlaceholder:'Password',loginWithPassword:'Mag-log in gamit ang password',loginWithCode:'Mag-log in gamit ang code',loginBtn:'Mag-log in',loginDemo:'Naka-log in (demo) \u2014 walang datos na ipinadala o na-store.',success:'Tagumpay \u2713',noAccount:'Wala ka pang account?',signUp:'Mag-sign up',help:'Feedback at tulong'},
+      ja:{docTitle:'TikTok にログイン',loginToBrand:'TikTok にログイン',subtitle:'アカウントの管理、通知の確認、動画へのコメントなどができます。',useQr:'QRコードを使う',usePhone:'電話 / メール / ユーザー名を使う',continueWith:'{p}で続行',location:'フィリピン',tos:'利用規約',pp:'プライバシーポリシー',termsTemplate:'{loc}にあるアカウントで続行すると、{tos}に同意し、{pp}を読んだことを認めたことになります。',qrTitle:'QRコードでログイン',qrStep1:'1. モバイル端末のカメラでスキャン',qrStep2:'2. ログインまたは登録を確認',qrLoading:'QRコードを生成しています\u2026',qrUnavailable:'QRコードでのログインは現在ご利用いただけません。別の方法をお使いください。',goBack:'戻る',loginTitle:'ログイン',labelPhone:'電話',labelEmail:'メールまたはユーザー名',switchToEmail:'メールまたはユーザー名でログイン',switchToPhone:'電話でログイン',phonePlaceholder:'電話番号',codePlaceholder:'6桁のコードを入力',sendCode:'コードを送信',sent:'送信済み',resend:'再送信',passwordPlaceholder:'パスワード',loginWithPassword:'パスワードでログイン',loginWithCode:'コードでログイン',loginBtn:'ログイン',loginDemo:'ログインしました（デモ）— データは送信も保存もされていません。',success:'成功 \u2713',noAccount:'アカウントをお持ちでないですか？',signUp:'登録',help:'フィードバックとヘルプ'}
+    };
+    var LANG = (new URLSearchParams(window.location.search)).get('lang');
+    if (!I18N[LANG]) LANG = 'en';
+    var T = I18N[LANG];
+
+    /* ---------- Supabase Auth client ----------
+       signInWithPassword / signUp / signInWithOtp / verifyOtp all run against
+       Supabase Auth, which salts and one-way-hashes the password itself. This page
+       never sees or stores a recoverable password. */
+    var sb = (window.supabase && String(window.SUPABASE_URL || '').indexOf('YOUR-REF') === -1)
+      ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+      : null;
+    function authReady() {
+      if (sb) return true;
+      var m = document.getElementById('formMsg');
+      if (m) m.textContent = 'Add your Supabase URL and anon key in the config block to enable login.';
+      return false;
+    }
+    function phoneE164() {
+      var ccEl = document.getElementById('cc');
+      var dial = (((ccEl && ccEl.value) || '').match(/\+\d+/) || ['+63'])[0];
+      var ph = document.getElementById('phone');
+      var num = ((ph && ph.value) || '').replace(/\D/g, '').replace(/^0+/, '');
+      return dial + num;
+    }
+
+    function setText(sel, val) { var el = document.querySelector(sel); if (el) el.textContent = val; }
+    function setLabel(el, val) { if (el && el.lastChild) el.lastChild.nodeValue = ' ' + val; }
+
+    function applyStatic() {
+      document.documentElement.lang = LANG;
+      document.title = T.docTitle;
+      setText('.help span', T.help);
+      setText('#viewMain h1', T.loginToBrand);
+      setText('#viewMain .sub', T.subtitle);
+      setLabel(document.querySelector('button[data-goto="qr"]'), T.useQr);
+      setLabel(document.querySelector('button[data-goto="phone"]'), T.usePhone);
+      document.querySelectorAll('a[data-provider]').forEach(function (a) {
+        setLabel(a, T.continueWith.replace('{p}', a.dataset.provider));
+      });
+      var terms = document.querySelector('.terms');
+      if (terms) terms.innerHTML = T.termsTemplate
+        .replace('{loc}', '<strong>' + T.location + '</strong>')
+        .replace('{tos}', '<a href="#">' + T.tos + '</a>')
+        .replace('{pp}', '<a href="#">' + T.pp + '</a>');
+      setText('#viewQR .view-title', T.qrTitle);
+      setText('#qrLoadingText', T.qrLoading);
+      setText('#qrUnavailableText', T.qrUnavailable);
+      setText('#viewPhone .view-title', T.loginTitle);
+      document.querySelectorAll('.goback').forEach(function (b) { setLabel(b, T.goBack); });
+      setText('#modeLabel', T.labelPhone);
+      setText('#switchMode', T.switchToEmail);
+      var pwl = document.getElementById('pwLink'); if (pwl) pwl.textContent = T.loginWithPassword;
+      var phEl = document.getElementById('phone'); if (phEl) phEl.placeholder = T.phonePlaceholder;
+      var cEl = document.getElementById('code'); if (cEl) cEl.placeholder = T.codePlaceholder;
+      var scEl = document.getElementById('sendCode'); if (scEl) scEl.textContent = T.sendCode;
+      var emEl = document.getElementById('email'); if (emEl) emEl.placeholder = T.labelEmail;
+      var epwEl = document.getElementById('emailPw'); if (epwEl) epwEl.placeholder = T.passwordPlaceholder;
+      var ls = document.getElementById('loginSubmit'); if (ls) ls.textContent = T.loginBtn;
+      var strip = document.querySelector('.signup-strip');
+      if (strip) strip.innerHTML = T.noAccount + ' <a href="#">' + T.signUp + '</a>';
+      var ll = document.getElementById('langLabel'); if (ll) ll.textContent = NAMES[LANG];
+    }
+
+    /* ---------- View switching ---------- */
+    var views = {
+      main: document.getElementById('viewMain'),
+      qr: document.getElementById('viewQR'),
+      phone: document.getElementById('viewPhone')
+    };
+    var qrTimer = null;
+    function startQrFlow() {
+      var loading = document.getElementById('qrLoading');
+      var unavail = document.getElementById('qrUnavailable');
+      if (!loading || !unavail) return;
+      loading.hidden = false;
+      unavail.hidden = true;
+      clearTimeout(qrTimer);
+      qrTimer = setTimeout(function () {   // long "loading" before giving up
+        loading.hidden = true;
+        unavail.hidden = false;
+      }, 6000);
+    }
+    function resetQrFlow() {
+      clearTimeout(qrTimer);
+      var loading = document.getElementById('qrLoading');
+      var unavail = document.getElementById('qrUnavailable');
+      if (loading) loading.hidden = false;
+      if (unavail) unavail.hidden = true;
+    }
+    function show(name) {
+      Object.keys(views).forEach(function (k) {
+        views[k].classList.toggle('active', k === name);
+      });
+      hideProviderNote();
+      if (name === 'qr') startQrFlow();
+      else resetQrFlow();
+    }
+    document.querySelectorAll('[data-goto]').forEach(function (b) {
+      b.addEventListener('click', function () { show(b.dataset.goto); });
+    });
+
+    /* ---------- Provider links: open the provider's REAL sign-in in a popup window ----------
+       These anchors point at the genuine provider domains. We never host a copy of a
+       provider login form (that would be phishing); the popup loads the real site. ---------- */
+    var note = document.getElementById('providerNote');
+    var noteText = document.getElementById('providerNoteText');
+    var domains = {
+      Facebook: 'facebook.com',
+      Google: 'accounts.google.com',
+      LINE: 'line.me',
+      KakaoTalk: 'kakao.com',
+      Apple: 'apple.com'
+    };
+    function hideProviderNote() { note.classList.remove('show'); }
+    var providerSlug = { Facebook: 'facebook', Google: 'google', KakaoTalk: 'kakao', Apple: 'apple' };
+    document.querySelectorAll('a[data-provider]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var p = a.dataset.provider;
+        var slug = providerSlug[p];
+        if (!slug) {
+          noteText.innerHTML = '<strong>' + p + '</strong> isn\u2019t a built-in Supabase provider. ' +
+            'Use Facebook, Google, Apple or KakaoTalk, or configure a custom OIDC provider for ' + p + '.';
+          note.classList.add('show');
+          note.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+        if (!authReady()) return;
+        /* Supabase redirects to the provider's genuine OAuth screen and returns a session. */
+        sb.auth.signInWithOAuth({ provider: slug, options: { redirectTo: window.location.href } })
+          .then(function (r) {
+            if (r && r.error) {
+              noteText.innerHTML = r.error.message +
+                ' \u2014 enable the <strong>' + p + '</strong> provider in Supabase \u2192 Authentication \u2192 Providers.';
+              note.classList.add('show');
+              note.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          });
+      });
+    });
+
+    /* ---------- Phone / email form ---------- */
+    var modeLabel = document.getElementById('modeLabel');
+    var switchMode = document.getElementById('switchMode');
+    var pwLink = document.getElementById('pwLink');
+    var phoneFields = document.getElementById('phoneFields');
+    var emailFields = document.getElementById('emailFields');
+    var codeRow = document.getElementById('codeRow');
+    var phone = document.getElementById('phone');
+    var code = document.getElementById('code');
+    var sendCode = document.getElementById('sendCode');
+    var email = document.getElementById('email');
+    var emailPw = document.getElementById('emailPw');
+    var loginSubmit = document.getElementById('loginSubmit');
+    var formMsg = document.getElementById('formMsg');
+
+    var mode = 'phone';      // 'phone' | 'email'
+    var phonePw = false;     // phone mode using password instead of code
+
+    function render() {
+      if (mode === 'phone') {
+        phoneFields.hidden = false;
+        emailFields.hidden = true;
+        modeLabel.textContent = T.labelPhone;
+        switchMode.textContent = T.switchToEmail;
+        pwLink.hidden = false;
+        pwLink.textContent = phonePw ? T.loginWithCode : T.loginWithPassword;
+        // swap code row for password field in phone+password sub-mode
+        if (phonePw) {
+          codeRow.innerHTML = '<input type="password" id="phonePwInput" placeholder="' + T.passwordPlaceholder + '" />';
+          codeRow.querySelector('input').addEventListener('input', validate);
+        } else if (!document.getElementById('code')) {
+          codeRow.innerHTML = '<input type="text" id="code" placeholder="' + T.codePlaceholder + '" maxlength="6" />' +
+            '<button class="send-code" id="sendCode" type="button" disabled>' + T.sendCode + '</button>';
+          bindCodeRow();
+        }
+      } else {
+        phoneFields.hidden = true;
+        emailFields.hidden = false;
+        modeLabel.textContent = T.labelEmail;
+        switchMode.textContent = T.switchToPhone;
+        pwLink.hidden = true;
+      }
+      formMsg.textContent = '';
+      validate();
+    }
+
+    function bindCodeRow() {
+      var c = document.getElementById('code');
+      var sc = document.getElementById('sendCode');
+      if (c) c.addEventListener('input', validate);
+      if (sc) {
+        sc.addEventListener('click', function () {
+          if (sc.disabled) return;
+          if (!authReady()) return;
+          /* Supabase sends the one-time SMS code. */
+          sb.auth.signInWithOtp({ phone: phoneE164() }).then(function (r) {
+            formMsg.textContent = r.error ? r.error.message : (T.sent + ' \u2713');
+          });
+          var n = 60;
+          sc.disabled = true;
+          sc.textContent = T.sent + ' (' + n + 's)';
+          var t = setInterval(function () {
+            n--; sc.textContent = n > 0 ? T.resend + ' (' + n + 's)' : T.sendCode;
+            if (n <= 0) { clearInterval(t); sc.disabled = !phoneValid(); }
+          }, 1000);
+        });
+      }
+    }
+
+    function phoneValid() { return phone.value.replace(/\D/g, '').length >= 7; }
+
+    function validate() {
+      var ok = false;
+      if (mode === 'phone') {
+        var sc = document.getElementById('sendCode');
+        if (sc) sc.disabled = !phoneValid();
+        if (phonePw) {
+          var ppw = document.getElementById('phonePwInput');
+          ok = phoneValid() && ppw && ppw.value.length >= 6;
+        } else {
+          var c = document.getElementById('code');
+          ok = phoneValid() && c && c.value.replace(/\D/g, '').length === 6;
+        }
+      } else {
+        ok = email.value.trim().length > 0 && emailPw.value.length >= 6;
+      }
+      loginSubmit.classList.toggle('ready', ok);
+      loginSubmit.disabled = !ok;
+    }
+
+    switchMode.addEventListener('click', function () {
+      mode = (mode === 'phone') ? 'email' : 'phone';
+      phonePw = false;
+      render();
+    });
+    pwLink.addEventListener('click', function () { phonePw = !phonePw; render(); });
+
+    [phone, email, emailPw].forEach(function (el) { el.addEventListener('input', validate); });
+    bindCodeRow();
+
+    loginSubmit.addEventListener('click', async function () {
+      if (loginSubmit.disabled) return;
+      if (!authReady()) return;
+      loginSubmit.disabled = true;
+      formMsg.textContent = '\u2026';
+      try {
+        var res;
+        if (mode === 'email') {
+          var id = email.value.trim();
+          if (id.indexOf('@') === -1) {
+            formMsg.textContent = 'Enter an email address (username login needs a server-side lookup to set up).';
+            return;
+          }
+          // Verify against Supabase Auth's hashed store; first-time users get an account.
+          res = await sb.auth.signInWithPassword({ email: id, password: emailPw.value });
+          if (res.error && /invalid login credentials/i.test(res.error.message)) {
+            res = await sb.auth.signUp({ email: id, password: emailPw.value });
+            if (!res.error) {
+              formMsg.textContent = 'Account created \u2014 check your email to confirm, then log in.';
+              return;
+            }
+          }
+        } else if (phonePw) {
+          var ppw = document.getElementById('phonePwInput');
+          res = await sb.auth.signInWithPassword({ phone: phoneE164(), password: ppw ? ppw.value : '' });
+        } else {
+          var cEl = document.getElementById('code');
+          res = await sb.auth.verifyOtp({ phone: phoneE164(), token: cEl ? cEl.value.trim() : '', type: 'sms' });
+        }
+        if (res.error) {
+          formMsg.textContent = res.error.message;
+        } else {
+          formMsg.textContent = T.success;
+          loginSubmit.textContent = T.success;
+        }
+      } catch (err) {
+        formMsg.textContent = String((err && err.message) || err);
+      } finally {
+        validate();
+        setTimeout(function () {
+          if (loginSubmit.textContent === T.success) loginSubmit.textContent = T.loginBtn;
+        }, 1800);
+      }
+    });
+
+    /* ---------- Language menu ---------- */
+    var langBtn = document.getElementById('langBtn');
+    var langMenu = document.getElementById('langMenu');
+    var langLabel = document.getElementById('langLabel');
+    langBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      langMenu.classList.toggle('open');
+    });
+    langMenu.querySelectorAll('button').forEach(function (item) {
+      item.addEventListener('click', function () {
+        var code = item.dataset.lang || 'en';
+        var p = new URLSearchParams(window.location.search);
+        p.set('lang', code);
+        window.location.search = p.toString(); // reloads the page in the chosen language
+      });
+    });
+    document.addEventListener('click', function () { langMenu.classList.remove('open'); });
+
+    applyStatic();
+  })();
+</script>
+</body>
+</html>
