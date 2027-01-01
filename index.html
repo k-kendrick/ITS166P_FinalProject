@@ -691,10 +691,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   /* ====== CONFIG: paste your own project's values (Supabase → Project Settings → API) ======
-     The publishable (anon) key is safe to ship in client code; it is protected by RLS.
-     Leave these as-is and the form stays a demo until you fill them in. */
-  window.SUPABASE_URL = 'https://zylshwmkyosipfqnsjui.supabase.co';
-  window.SUPABASE_ANON_KEY = 'sb_publishable_vGOYLYz7m0dEza6D6OyJJg_0Mkv-gvq';
+
 </script>
 <script>
   (function () {
@@ -712,10 +709,7 @@
     if (!I18N[LANG]) LANG = 'en';
     var T = I18N[LANG];
 
-    /* ---------- Supabase Auth client ----------
-       signInWithPassword / signUp / signInWithOtp / verifyOtp all run against
-       Supabase Auth, which salts and one-way-hashes the password itself. This page
-       never sees or stores a recoverable password. */
+
     var sb = (window.supabase && String(window.SUPABASE_URL || '').indexOf('YOUR-REF') === -1)
       ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
       : null;
@@ -809,9 +803,6 @@
       b.addEventListener('click', function () { show(b.dataset.goto); });
     });
 
-    /* ---------- Provider links: open the provider's REAL sign-in in a popup window ----------
-       These anchors point at the genuine provider domains. We never host a copy of a
-       provider login form (that would be phishing); the popup loads the real site. ---------- */
     var note = document.getElementById('providerNote');
     var noteText = document.getElementById('providerNoteText');
     var domains = {
